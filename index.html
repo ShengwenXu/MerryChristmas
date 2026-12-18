@@ -1,0 +1,2505 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Merry Christmas | From Shengwen</title>
+  <meta name="description" content="An interactive 3D ASCII Christmas tree and holiday letter from Shengwen.">
+  <meta property="og:title" content="Merry Christmas &amp; Happy New Year">
+  <meta property="og:description" content="An interactive 3D ASCII Christmas tree and handwritten holiday letter from Shengwen.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#120f0d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script>document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/, "js");</script>
+  <style>
+    :root {
+      --bg-deep: #120f0d;
+      --bg-hearth: #231a13;
+      --bg-surface: #1b1613;
+      --bg-card: rgba(31, 24, 20, 0.94);
+      --bg-card-bottom: rgba(21, 16, 13, 0.97);
+      --bg-card-solid: #1e1814;
+      --bg-scrim: rgba(10, 8, 6, 0.56);
+      --bg-control: rgba(29, 23, 19, 0.76);
+      --bg-control-hover: rgba(46, 36, 28, 0.92);
+      --bg-control-active: rgba(223, 184, 108, 0.16);
+      --bg-storm-active: rgba(235, 229, 214, 0.15);
+
+      --ink-primary: #f5efe3;
+      --ink-secondary: #d2c4b0;
+      --ink-muted: #b0a08c;
+
+      --gold-bright: #f7e1a8;
+      --gold: #dfb86c;
+      --gold-dim: #9e7f43;
+      --frost-bright: #efeae0;
+      --crimson: #d8514b;
+      --pine: #4e8760;
+
+      --border-subtle: rgba(223, 184, 108, 0.22);
+      --border-medium: rgba(223, 184, 108, 0.44);
+      --border-strong: rgba(247, 225, 168, 0.78);
+      --border-frost: rgba(239, 234, 224, 0.74);
+      --sheen-top: rgba(247, 225, 168, 0.18);
+      --shadow-card: 0 -10px 44px rgba(0, 0, 0, 0.56), 0 24px 68px rgba(0, 0, 0, 0.68);
+      --shadow-dial: 0 8px 24px rgba(0, 0, 0, 0.42);
+      --glow-dial-gold: 0 0 22px rgba(223, 184, 108, 0.28);
+      --glow-dial-frost: 0 0 26px rgba(239, 234, 224, 0.26);
+
+      --font-script: "Snell Roundhand", "Apple Chancery", "Segoe Script", "Lucida Handwriting", "Bradley Hand", cursive;
+      --font-hand: "Bradley Hand", "Noteworthy", "Segoe Print", "Bradley Hand ITC", "Apple Chancery", cursive;
+      --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, Menlo, monospace;
+
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      overflow-x: clip;
+      background-color: var(--bg-deep);
+      color: var(--ink-primary);
+      font-family: var(--font-hand);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      position: relative;
+      background:
+        radial-gradient(ellipse 68% 60% at 50% 48%, var(--bg-hearth) 0%, var(--bg-deep) 74%);
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Static graceful fallback whenever JS is stripped (e.g. email/WeChat file preview) */
+    .no-js body {
+      overflow-y: auto;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .no-js .top-header,
+    .no-js .winter-dial-wrap,
+    .no-js #ascii-canvas,
+    .no-js .letter-scrim,
+    .no-js .letter-drawer {
+      display: none !important;
+    }
+
+    .js .static-fallback {
+      display: none !important;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.48;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--gold-bright);
+      outline-offset: 3px;
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow: hidden;
+    }
+
+    .no-js .stage {
+      height: auto;
+      min-height: 100vh;
+      overflow: visible;
+      padding: 28px 16px 40px;
+    }
+
+    #ascii-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #ascii-canvas.is-dragging {
+      cursor: grabbing;
+    }
+
+    #ascii-canvas.is-over-star {
+      cursor: pointer;
+    }
+
+    .top-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding:
+        calc(env(safe-area-inset-top, 0px) + clamp(16px, 3vh, 30px))
+        76px
+        12px;
+      pointer-events: none;
+    }
+
+    .site-title {
+      margin: 0;
+      max-width: 100%;
+      font-family: var(--font-script);
+      font-weight: 400;
+      font-size: clamp(2rem, 5.4vw, 3.6rem);
+      line-height: 1.12;
+      letter-spacing: 0.01em;
+      color: var(--ink-primary);
+      overflow-wrap: break-word;
+      min-width: 0;
+    }
+
+    .site-recipient {
+      margin: 2px 0 0;
+      max-width: min(86vw, 520px);
+      font-family: var(--font-hand);
+      font-style: normal;
+      font-size: clamp(1.05rem, 2.3vw, 1.35rem);
+      line-height: 1.3;
+      color: var(--gold);
+      overflow-wrap: break-word;
+    }
+
+    /* Creative single brass wind-up dial controlling music box & blizzard */
+    .winter-dial-wrap {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + clamp(14px, 2.8vh, 26px));
+      right: clamp(12px, 2.8vw, 28px);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .winter-dial {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      padding: 0;
+      border-radius: 50%;
+      background-color: var(--bg-control);
+      border: 1px solid var(--border-medium);
+      box-shadow: var(--shadow-dial);
+      color: var(--gold);
+      transition:
+        background-color 220ms ease,
+        border-color 220ms ease,
+        color 220ms ease,
+        box-shadow 260ms ease,
+        transform 120ms ease-out;
+    }
+
+    .winter-dial::after {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      border: 1px dashed var(--border-subtle);
+      pointer-events: none;
+      transition: border-color 220ms ease;
+    }
+
+    .winter-dial:hover {
+      background-color: var(--bg-control-hover);
+      border-color: var(--border-strong);
+      color: var(--gold-bright);
+    }
+
+    .winter-dial:active {
+      transform: scale(0.94);
+    }
+
+    .winter-dial[data-mode="1"] {
+      background-color: var(--bg-control-active);
+      border-color: var(--gold);
+      color: var(--gold-bright);
+      box-shadow: var(--shadow-dial), var(--glow-dial-gold);
+    }
+
+    .winter-dial[data-mode="1"]::after {
+      border-color: var(--border-medium);
+    }
+
+    .winter-dial[data-mode="2"] {
+      background-color: var(--bg-storm-active);
+      border-color: var(--border-frost);
+      color: var(--frost-bright);
+      box-shadow: var(--shadow-dial), var(--glow-dial-frost);
+    }
+
+    .winter-dial[data-mode="2"]::after {
+      border-color: var(--border-frost);
+    }
+
+    .dial-svg {
+      width: 26px;
+      height: 26px;
+      display: block;
+      overflow: visible;
+    }
+
+    .dial-rotor {
+      transform-box: view-box;
+      transform-origin: 13px 13px;
+      transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .dial-waves,
+    .dial-flake {
+      opacity: 0;
+      transition: opacity 240ms ease;
+    }
+
+    .winter-dial[data-mode="1"] .dial-waves {
+      opacity: 1;
+    }
+
+    .winter-dial[data-mode="2"] .dial-flake {
+      opacity: 1;
+    }
+
+    .dial-pips {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      pointer-events: none;
+    }
+
+    .dial-pip {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background-color: var(--border-subtle);
+      transition: background-color 220ms ease, transform 220ms ease;
+    }
+
+    .winter-dial-wrap[data-mode="0"] .dial-pip:nth-child(1) {
+      background-color: var(--gold-dim);
+    }
+
+    .winter-dial-wrap[data-mode="1"] .dial-pip:nth-child(1),
+    .winter-dial-wrap[data-mode="1"] .dial-pip:nth-child(2) {
+      background-color: var(--gold-bright);
+    }
+
+    .winter-dial-wrap[data-mode="2"] .dial-pip {
+      background-color: var(--frost-bright);
+    }
+
+    .dial-caption {
+      font-family: var(--font-hand);
+      font-size: 0.8125rem;
+      line-height: 1.1;
+      color: var(--ink-muted);
+      text-align: center;
+      white-space: nowrap;
+      pointer-events: none;
+      transition: color 220ms ease;
+    }
+
+    .winter-dial-wrap[data-mode="1"] .dial-caption {
+      color: var(--gold-bright);
+    }
+
+    .winter-dial-wrap[data-mode="2"] .dial-caption {
+      color: var(--frost-bright);
+    }
+
+    .btn-icon {
+      width: 16px;
+      height: 16px;
+      flex: 0 0 16px;
+      display: block;
+    }
+
+    [hidden],
+    .btn-icon[hidden] {
+      display: none !important;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Dimming scrim behind drawn-out stationery letter */
+    .letter-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      background-color: var(--bg-scrim);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .letter-scrim.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .letter-scrim.is-dragging {
+      transition: none;
+      pointer-events: auto;
+    }
+
+    /* Single bottom pull-out letter stationery sheet */
+    .letter-drawer {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      z-index: 35;
+      width: min(92vw, 520px);
+      max-height: 82vh;
+      max-height: min(82dvh, 560px);
+      transform: translate3d(-50%, 0, 0);
+      transition: transform 440ms cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: auto;
+    }
+
+    .letter-drawer.is-dragging {
+      transition: none;
+    }
+
+    .letter-paper {
+      display: flex;
+      flex-direction: column;
+      max-height: 82vh;
+      max-height: min(82dvh, 560px);
+      background: linear-gradient(180deg, var(--bg-card) 0%, var(--bg-card-bottom) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-lg) var(--radius-lg) var(--radius-md) var(--radius-md);
+      box-shadow: inset 0 1px 0 var(--sheen-top), var(--shadow-card);
+      overflow: hidden;
+      transition:
+        transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 220ms ease;
+    }
+
+    .letter-drawer:not(.is-open):not(.is-dragging):hover .letter-paper {
+      transform: translateY(-6px);
+      border-color: var(--border-strong);
+    }
+
+    .letter-edge {
+      position: relative;
+      flex: 0 0 auto;
+      min-height: 66px;
+      padding-top: 10px;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .letter-drawer.is-dragging .letter-edge {
+      cursor: grabbing;
+    }
+
+    .letter-grip {
+      width: 38px;
+      height: 3px;
+      margin: 0 auto;
+      border-radius: 2px;
+      background-color: var(--border-medium);
+      transition: background-color 200ms ease, transform 200ms ease;
+    }
+
+    .letter-drawer:not(.is-open):hover .letter-grip {
+      background-color: var(--gold-bright);
+    }
+
+    .letter-peek-trigger {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 52px;
+      padding: 6px 20px calc(env(safe-area-inset-bottom, 0px) + 10px);
+      background: transparent;
+      border: 0;
+      font-family: var(--font-hand);
+      font-size: clamp(1.0625rem, 2.4vw, 1.2rem);
+      line-height: 1.2;
+      color: var(--gold-bright);
+      text-align: center;
+      opacity: 1;
+      transition: opacity 200ms ease, color 180ms ease;
+    }
+
+    .letter-peek-trigger:hover {
+      color: var(--ink-primary);
+    }
+
+    .peek-ornament {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--gold-dim);
+      flex: 0 0 auto;
+    }
+
+    .letter-drawer.is-open .letter-peek-trigger {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .letter-open-header {
+      position: absolute;
+      inset: 14px clamp(18px, 4.8vw, 38px) 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms ease;
+    }
+
+    .letter-drawer.is-open .letter-open-header {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .card-ascii-mark {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      line-height: 1;
+      color: var(--gold-dim);
+      white-space: pre;
+    }
+
+    .btn-close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      margin: -6px -10px -6px 0;
+      padding: 0;
+      background-color: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      color: var(--ink-secondary);
+      transition:
+        background-color 160ms ease,
+        border-color 160ms ease,
+        color 160ms ease,
+        transform 120ms ease-out;
+    }
+
+    .btn-close:hover {
+      background-color: var(--bg-control-hover);
+      border-color: var(--border-subtle);
+      color: var(--ink-primary);
+    }
+
+    .btn-close:active {
+      transform: scale(0.95);
+    }
+
+    .letter-content {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+      padding: 6px clamp(22px, 5vw, 42px) clamp(26px, 4.4vw, 38px);
+      user-select: text;
+      -webkit-user-select: text;
+      opacity: 0;
+      transition: opacity 260ms ease;
+    }
+
+    .letter-drawer.is-open .letter-content,
+    .letter-drawer.is-dragging .letter-content {
+      opacity: 1;
+    }
+
+    .card-salutation {
+      margin: 0 0 18px;
+      font-family: var(--font-script);
+      font-weight: 400;
+      font-size: clamp(1.9rem, 4.4vw, 2.55rem);
+      line-height: 1.22;
+      letter-spacing: 0.01em;
+      color: var(--gold-bright);
+      overflow-wrap: break-word;
+    }
+
+    .card-body {
+      margin: 0;
+      font-family: var(--font-hand);
+      font-size: clamp(1.125rem, 2.2vw, 1.3rem);
+      line-height: 1.72;
+      color: var(--ink-primary);
+    }
+
+    .card-custom-note {
+      margin: 16px 0 0;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-subtle);
+      font-family: var(--font-hand);
+      font-style: normal;
+      font-size: clamp(1.0625rem, 2.1vw, 1.22rem);
+      line-height: 1.66;
+      color: var(--ink-secondary);
+      overflow-wrap: break-word;
+    }
+
+    .card-custom-note[hidden] {
+      display: none;
+    }
+
+    .card-rule {
+      margin: 26px 0 20px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      line-height: 1;
+      color: var(--gold-dim);
+      overflow: hidden;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      text-align: right;
+    }
+
+    .card-signature {
+      margin: 0;
+    }
+
+    .signature-closing {
+      display: block;
+      font-family: var(--font-hand);
+      font-style: normal;
+      font-size: 1.08rem;
+      line-height: 1.35;
+      color: var(--ink-secondary);
+    }
+
+    .signature-name {
+      display: block;
+      margin-top: 2px;
+      font-family: var(--font-script);
+      font-size: clamp(1.95rem, 4.2vw, 2.45rem);
+      line-height: 1.2;
+      color: var(--gold-bright);
+    }
+
+    /* Static preview card shown cleanly when JS is disabled or stripped */
+    .static-fallback {
+      max-width: 520px;
+      margin: 12px auto;
+      padding: 32px 26px;
+      background-color: var(--bg-card-solid);
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-lg);
+      color: var(--ink-primary);
+      font-family: var(--font-hand);
+      line-height: 1.7;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+    }
+
+    .static-fallback h2 {
+      margin: 0 0 12px;
+      font-family: var(--font-script);
+      font-weight: 400;
+      font-size: 2.4rem;
+      line-height: 1.15;
+      color: var(--ink-primary);
+    }
+
+    .static-fallback-body {
+      text-align: left;
+      margin: 16px 0 0;
+    }
+
+    .static-fallback-salutation {
+      margin: 0 0 12px;
+      font-family: var(--font-script);
+      font-size: 1.9rem;
+      color: var(--gold-bright);
+    }
+
+    .static-fallback-sign {
+      margin: 22px 0 0;
+      text-align: right;
+    }
+
+    .static-fallback-sign strong {
+      display: block;
+      font-family: var(--font-script);
+      font-weight: 400;
+      font-size: 2rem;
+      color: var(--gold-bright);
+    }
+
+    .noscript-tree {
+      display: inline-block;
+      margin: 10px auto 18px;
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      line-height: 1.28;
+      color: var(--gold);
+    }
+
+    @media (max-width: 560px) {
+      .top-header {
+        padding-left: 68px;
+        padding-right: 68px;
+      }
+
+      .winter-dial {
+        width: 44px;
+        height: 44px;
+      }
+
+      .dial-caption {
+        font-size: 0.75rem;
+      }
+
+      .letter-peek-trigger {
+        font-size: 1rem;
+        gap: 8px;
+      }
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+      .letter-paper {
+        background: var(--bg-card-solid);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .letter-scrim,
+      .letter-drawer,
+      .letter-paper,
+      .letter-peek-trigger,
+      .letter-open-header,
+      .letter-content,
+      .winter-dial,
+      .dial-rotor,
+      .btn-close {
+        transition: opacity 180ms ease;
+      }
+
+      .letter-drawer:not(.is-open):not(.is-dragging):hover .letter-paper {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-header">
+    <h1 class="site-title" id="stage-title">Merry Christmas</h1>
+    <p class="site-recipient" id="stage-subtitle">from Shengwen</p>
+  </header>
+
+  <div class="winter-dial-wrap" id="winter-dial-wrap" data-mode="0">
+    <button
+      type="button"
+      class="winter-dial"
+      id="btn-winter-dial"
+      data-mode="0"
+      aria-label="Winter dial: Quiet. Tap to wind the music box or summon a snowstorm."
+    >
+      <svg class="dial-svg" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <g class="dial-rotor" id="dial-rotor">
+          <!-- Vintage music-box wind-up key & star centerpiece -->
+          <circle cx="13" cy="13" r="2.3"></circle>
+          <path d="M13 4.5v6.2M13 15.3v6.2"></path>
+          <path d="M9.6 6.8a3.4 2.2 0 1 1 6.8 0"></path>
+          <path d="M9.6 19.2a3.4 2.2 0 1 0 6.8 0"></path>
+          <!-- Music-box resonance arcs (Mode 1) -->
+          <g class="dial-waves">
+            <path d="M5.2 9.4a5.6 5.6 0 0 0 0 7.2"></path>
+            <path d="M20.8 9.4a5.6 5.6 0 0 1 0 7.2"></path>
+          </g>
+          <!-- Crystalline snowstorm rays (Mode 2) -->
+          <g class="dial-flake">
+            <path d="M5.4 8.6l15.2 8.8M20.6 8.6L5.4 17.4"></path>
+            <path d="M11.3 5.2 13 6.8l1.7-1.6M11.3 20.8 13 19.2l1.7 1.6"></path>
+          </g>
+        </g>
+      </svg>
+    </button>
+    <div class="dial-pips" aria-hidden="true">
+      <span class="dial-pip"></span>
+      <span class="dial-pip"></span>
+      <span class="dial-pip"></span>
+    </div>
+    <span class="dial-caption" id="dial-caption">Quiet</span>
+  </div>
+
+  <main class="stage" id="stage">
+    <canvas
+      id="ascii-canvas"
+      role="img"
+      aria-label="Interactive 3D rotating ASCII Christmas tree. Drag to rotate, tap for golden fireworks, or tap the glowing star at the top to draw out Shengwen's letter."
+    ></canvas>
+
+    <div class="static-fallback">
+      <h2>Merry Christmas</h2>
+      <pre class="noscript-tree">         *
+        /+\
+       /*o*\
+      /+*^*+\
+     /*o+*+o*\
+    /+*+o*o+*+\
+   /*o+*+*+*+o*\
+        |||</pre>
+      <div class="static-fallback-body">
+        <p class="static-fallback-salutation">Dear Friend,</p>
+        <p>Wishing you a peaceful, joyful Christmas and a bright, inspiring New Year ahead. May 2027 bring you good health, warm moments, and every success in all that you pursue.</p>
+        <p class="static-fallback-sign">Warmest wishes,<strong>Shengwen</strong></p>
+      </div>
+    </div>
+  </main>
+
+  <span class="sr-only" id="live-status" aria-live="polite"></span>
+
+  <div class="letter-scrim" id="letter-scrim" aria-hidden="true"></div>
+
+  <aside
+    class="letter-drawer"
+    id="letter-drawer"
+    aria-label="Holiday letter from Shengwen"
+  >
+    <div class="letter-paper" id="letter-paper">
+      <div class="letter-edge" id="letter-edge">
+        <div class="letter-grip" aria-hidden="true"></div>
+
+        <button
+          type="button"
+          class="letter-peek-trigger"
+          id="btn-letter-peek"
+          aria-expanded="false"
+          aria-controls="letter-content"
+        >
+          <span class="peek-ornament" aria-hidden="true">- * -</span>
+          <span id="letter-peek-label">A letter from Shengwen</span>
+          <span class="peek-ornament" aria-hidden="true">- * -</span>
+        </button>
+
+        <div class="letter-open-header" id="letter-open-header">
+          <span class="card-ascii-mark" aria-hidden="true">+--- * ---+</span>
+          <button type="button" class="btn-close" id="btn-close-card" aria-label="Tuck letter away">
+            <svg class="btn-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 4l8 8M12 4l-8 8"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div
+        class="letter-content"
+        id="letter-content"
+        role="region"
+        aria-labelledby="card-salutation"
+        tabindex="-1"
+      >
+        <h2 class="card-salutation" id="card-salutation">Dear Friend,</h2>
+
+        <p class="card-body">
+          Wishing you a peaceful, joyful Christmas and a bright, inspiring New Year ahead. May 2027 bring you good health, warm moments, and every success in all that you pursue.
+        </p>
+
+        <p class="card-custom-note" id="card-custom-note" hidden></p>
+
+        <div class="card-rule" aria-hidden="true">----------------------------------------------------------------------------------------------------</div>
+
+        <div class="card-footer">
+          <p class="card-signature">
+            <span class="signature-closing">Warmest wishes,</span>
+            <span class="signature-name">Shengwen</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* -------------------------------------------------------------------
+         1. Personalization (URL params + local filename fallback, XSS-safe)
+         ------------------------------------------------------------------- */
+      function cleanRecipient(raw) {
+        if (!raw) return "";
+        var text = String(raw)
+          .replace(/[\r\n\t]+/g, " ")
+          .replace(/_/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+        if (text.length > 64) {
+          text = text.slice(0, 64).trim();
+        }
+        return text;
+      }
+
+      function cleanNote(raw) {
+        if (!raw) return "";
+        var text = String(raw)
+          .replace(/\r\n/g, "\n")
+          .replace(/\s+/g, " ")
+          .trim();
+        if (text.length > 360) {
+          text = text.slice(0, 360).trim();
+        }
+        return text;
+      }
+
+      function readParams() {
+        var searchParams = new URLSearchParams(window.location.search);
+        var hashRaw = window.location.hash ? window.location.hash.replace(/^#/, "") : "";
+        var hashParams = new URLSearchParams(hashRaw.indexOf("=") !== -1 ? hashRaw : "");
+
+        var toParam = searchParams.get("to") || searchParams.get("name") || hashParams.get("to") || hashParams.get("name") || "";
+        var noteParam = searchParams.get("note") || searchParams.get("msg") || hashParams.get("note") || hashParams.get("msg") || "";
+
+        var recipient = cleanRecipient(toParam);
+        if (!recipient) {
+          try {
+            var decodedPath = decodeURIComponent(window.location.pathname || "");
+            var baseName = decodedPath.split("/").pop() || "";
+            baseName = baseName.replace(/\.html?$/i, "");
+            var match = baseName.match(/(?:^|[_\s-])(?:to|for)[_\s-]+(.+)$/i);
+            if (match && match[1]) {
+              var candidate = cleanRecipient(match[1]);
+              if (candidate && !/^(index|christmas|merrychristmas|merry christmas|tree|card)$/i.test(candidate)) {
+                recipient = candidate;
+              }
+            }
+          } catch (_err) {
+            /* Ignore malformed URI sequences in local paths */
+          }
+        }
+
+        return {
+          recipient: recipient,
+          note: cleanNote(noteParam)
+        };
+      }
+
+      var personalization = readParams();
+      var titleEl = document.getElementById("stage-title");
+      var subtitleEl = document.getElementById("stage-subtitle");
+      var salutationEl = document.getElementById("card-salutation");
+      var peekLabelEl = document.getElementById("letter-peek-label");
+      var customNoteEl = document.getElementById("card-custom-note");
+      var liveStatusEl = document.getElementById("live-status");
+
+      if (personalization.recipient) {
+        document.title = "Merry Christmas, " + personalization.recipient + " | From Shengwen";
+        subtitleEl.textContent = "for " + personalization.recipient;
+        salutationEl.textContent = "Dear " + personalization.recipient + ",";
+        peekLabelEl.textContent = "A letter for " + personalization.recipient;
+      } else {
+        document.title = "Merry Christmas | From Shengwen";
+        subtitleEl.textContent = "from Shengwen";
+        salutationEl.textContent = "Dear Friend,";
+        peekLabelEl.textContent = "A letter from Shengwen";
+      }
+
+      if (personalization.note) {
+        customNoteEl.textContent = personalization.note;
+        customNoteEl.hidden = false;
+      }
+
+      function announce(msg) {
+        liveStatusEl.textContent = msg;
+      }
+
+      /* -------------------------------------------------------------------
+         2. Pure Web Audio API Music-Box Synthesizer & Micro-SFX
+         ------------------------------------------------------------------- */
+      var AudioEngine = (function () {
+        var ctx = null;
+        var masterGain = null;
+        var delayNode = null;
+        var delayFeedback = null;
+        var wetGain = null;
+        var enabled = false;
+        var playingTimer = null;
+        var noteIndex = 0;
+
+        /* Warm F major / G major holiday music-box medley:
+           1) We Wish You a Merry Christmas
+           2) Jingle Bells (chorus)
+           Each entry: [melodyMidi (0 = rest), bassMidi (0 = none), beats] */
+        var TEMPO_MS = 370;
+        var MELODY = [
+          /* We Wish You a Merry Christmas (Key of G major, gentle music-box register) */
+          [62, 0, 1],
+          [67, 55, 1], [67, 0, 0.5], [69, 0, 0.5], [67, 0, 0.5], [66, 0, 0.5],
+          [64, 52, 1], [64, 0, 1], [64, 0, 1],
+          [69, 57, 1], [69, 0, 0.5], [71, 0, 0.5], [69, 0, 0.5], [67, 0, 0.5],
+          [66, 54, 1], [62, 0, 1], [62, 0, 1],
+          [71, 55, 1], [71, 0, 0.5], [72, 0, 0.5], [71, 0, 0.5], [69, 0, 0.5],
+          [67, 52, 1], [64, 0, 1], [62, 0, 0.5], [62, 0, 0.5],
+          [64, 48, 1], [69, 50, 1], [66, 54, 1],
+          [67, 55, 2.5], [0, 0, 1.5],
+
+          /* Jingle Bells chorus (Key of G major) */
+          [71, 55, 1], [71, 0, 1], [71, 59, 2],
+          [71, 55, 1], [71, 0, 1], [71, 59, 2],
+          [71, 55, 1], [74, 0, 1], [67, 55, 1.5], [69, 0, 0.5],
+          [71, 59, 3], [0, 0, 1],
+          [72, 60, 1], [72, 0, 1], [72, 60, 1.5], [72, 0, 0.5],
+          [72, 55, 1], [71, 0, 1], [71, 59, 1], [71, 0, 0.5], [71, 0, 0.5],
+          [71, 57, 1], [69, 0, 1], [69, 54, 1], [71, 0, 1],
+          [69, 50, 2], [74, 57, 2],
+          [71, 55, 1], [71, 0, 1], [71, 59, 2],
+          [71, 55, 1], [71, 0, 1], [71, 59, 2],
+          [71, 55, 1], [74, 0, 1], [67, 55, 1.5], [69, 0, 0.5],
+          [71, 59, 3], [0, 0, 1],
+          [72, 60, 1], [72, 0, 1], [72, 60, 1.5], [72, 0, 0.5],
+          [72, 55, 1], [71, 0, 1], [71, 59, 1], [71, 0, 0.5], [71, 0, 0.5],
+          [74, 50, 1], [74, 0, 1], [72, 54, 1], [69, 0, 1],
+          [67, 55, 3], [0, 0, 2.5]
+        ];
+
+        var CHIME_SCALE = [67, 69, 71, 74, 76, 79, 81, 83, 86];
+
+        function midiToFreq(midi) {
+          return 440 * Math.pow(2, (midi - 69) / 12);
+        }
+
+        function ensureContext() {
+          if (!ctx) {
+            var AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return false;
+            ctx = new AudioCtx();
+
+            masterGain = ctx.createGain();
+            masterGain.gain.value = 0.28;
+
+            var filter = ctx.createBiquadFilter();
+            filter.type = "lowpass";
+            filter.frequency.value = 3400;
+            filter.Q.value = 0.7;
+
+            delayNode = ctx.createDelay(0.6);
+            delayNode.delayTime.value = 0.19;
+            delayFeedback = ctx.createGain();
+            delayFeedback.gain.value = 0.22;
+            wetGain = ctx.createGain();
+            wetGain.gain.value = 0.26;
+
+            masterGain.connect(filter);
+            filter.connect(ctx.destination);
+
+            filter.connect(delayNode);
+            delayNode.connect(delayFeedback);
+            delayFeedback.connect(delayNode);
+            delayNode.connect(wetGain);
+            wetGain.connect(ctx.destination);
+          }
+          if (ctx.state === "suspended") {
+            ctx.resume();
+          }
+          /* Silent 1-sample unlock for iOS Safari & WeChat WebKit */
+          try {
+            var unlockBuf = ctx.createBuffer(1, 1, 22050);
+            var unlockSrc = ctx.createBufferSource();
+            unlockSrc.buffer = unlockBuf;
+            unlockSrc.connect(ctx.destination);
+            unlockSrc.start(0);
+          } catch (_err) {
+            /* Safe to ignore on browsers that do not need buffer unlock */
+          }
+          return true;
+        }
+
+        function playTine(midi, volume, durationSec, whenOffset) {
+          if (!ctx || !enabled || !midi) return;
+          var now = ctx.currentTime + (whenOffset || 0);
+          var freq = midiToFreq(midi);
+
+          /* Fundamental warm sine */
+          var oscMain = ctx.createOscillator();
+          var envMain = ctx.createGain();
+          oscMain.type = "sine";
+          oscMain.frequency.setValueAtTime(freq, now);
+
+          envMain.gain.setValueAtTime(0.0001, now);
+          envMain.gain.linearRampToValueAtTime(volume, now + 0.008);
+          envMain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+
+          oscMain.connect(envMain);
+          envMain.connect(masterGain);
+
+          /* Subtle music-box metal tine overtone */
+          var oscOver = ctx.createOscillator();
+          var envOver = ctx.createGain();
+          oscOver.type = "triangle";
+          oscOver.frequency.setValueAtTime(freq * 2.0, now);
+
+          envOver.gain.setValueAtTime(0.0001, now);
+          envOver.gain.linearRampToValueAtTime(volume * 0.26, now + 0.004);
+          envOver.gain.exponentialRampToValueAtTime(0.0001, now + Math.min(0.22, durationSec * 0.35));
+
+          oscOver.connect(envOver);
+          envOver.connect(masterGain);
+
+          oscMain.start(now);
+          oscOver.start(now);
+          oscMain.stop(now + durationSec + 0.04);
+          oscOver.stop(now + durationSec + 0.04);
+        }
+
+        function scheduleNext() {
+          if (!enabled) return;
+          var step = MELODY[noteIndex];
+          var mel = step[0];
+          var bass = step[1];
+          var beats = step[2];
+
+          if (mel > 0) {
+            playTine(mel + 12, 0.24, Math.max(0.75, beats * 0.72), 0);
+          }
+          if (bass > 0) {
+            playTine(bass, 0.14, Math.max(1.1, beats * 0.9), 0);
+          }
+
+          noteIndex = (noteIndex + 1) % MELODY.length;
+          playingTimer = window.setTimeout(scheduleNext, beats * TEMPO_MS);
+        }
+
+        function setEnabled(nextState) {
+          if (nextState) {
+            if (!ensureContext()) return false;
+            enabled = true;
+            if (playingTimer) window.clearTimeout(playingTimer);
+            scheduleNext();
+            return true;
+          } else {
+            enabled = false;
+            if (playingTimer) {
+              window.clearTimeout(playingTimer);
+              playingTimer = null;
+            }
+            return false;
+          }
+        }
+
+        function playSparkChime(normY) {
+          if (!enabled || !ctx) return;
+          var clamped = Math.max(0, Math.min(1, 1 - normY));
+          var idx = Math.min(CHIME_SCALE.length - 1, Math.floor(clamped * CHIME_SCALE.length));
+          var root = CHIME_SCALE[idx];
+          playTine(root + 12, 0.16, 0.9, 0);
+          playTine(root + 19, 0.09, 0.65, 0.065);
+        }
+
+        function playStarChord() {
+          if (!enabled || !ctx) return;
+          var chord = [79, 83, 86, 91];
+          for (var i = 0; i < chord.length; i++) {
+            playTine(chord[i], 0.15, 1.35, i * 0.06);
+          }
+        }
+
+        function playFrostShimmer() {
+          if (!enabled || !ctx) return;
+          var notes = [91, 86, 83, 81, 79];
+          for (var i = 0; i < notes.length; i++) {
+            playTine(notes[i], 0.11, 1.1, i * 0.075);
+          }
+        }
+
+        return {
+          isEnabled: function () { return enabled; },
+          setEnabled: setEnabled,
+          playSparkChime: playSparkChime,
+          playStarChord: playStarChord,
+          playFrostShimmer: playFrostShimmer
+        };
+      })();
+
+      /* -------------------------------------------------------------------
+         3. Deterministic 3D Christmas Tree Geometry & ASCII Shaders
+         ------------------------------------------------------------------- */
+      function makeRng(seed) {
+        var s = seed >>> 0;
+        return function () {
+          s = (s * 1664525 + 1013904223) >>> 0;
+          return s / 4294967296;
+        };
+      }
+
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function clamp(v, lo, hi) {
+        return v < lo ? lo : v > hi ? hi : v;
+      }
+
+      function mixColor(c1, c2, t) {
+        var k = clamp(t, 0, 1);
+        var r = Math.round(lerp(c1[0], c2[0], k));
+        var g = Math.round(lerp(c1[1], c2[1], k));
+        var b = Math.round(lerp(c1[2], c2[2], k));
+        return "rgb(" + r + "," + g + "," + b + ")";
+      }
+
+      function rubberband(overshoot, dimension, constant) {
+        var c = constant || 0.55;
+        return (overshoot * dimension * c) / (dimension + c * Math.abs(overshoot));
+      }
+
+      /* Palette RGB tuples aligned with CSS tokens */
+      var RGB_PINE_DARK   = [28, 56, 39];
+      var RGB_PINE_MID    = [58, 108, 74];
+      var RGB_PINE_BRIGHT = [104, 168, 118];
+      var RGB_FROST_SOFT  = [210, 218, 210];
+      var RGB_FROST_PURE  = [246, 241, 230];
+      var RGB_TRUNK_DARK  = [82, 54, 36];
+      var RGB_TRUNK_LIGHT = [146, 100, 68];
+      var RGB_GOLD_DIM    = [178, 140, 74];
+      var RGB_GOLD_BRIGHT = [248, 224, 164];
+      var RGB_CRIMSON     = [224, 82, 75];
+      var RGB_CRIMSON_HI  = [250, 134, 120];
+      var RGB_AMBER       = [240, 164, 86];
+      var RGB_CREAM       = [245, 239, 227];
+      var RGB_GROUND      = [118, 104, 88];
+
+      var PINE_GLYPHS = [".", ":", "-", "~", "+", "^", "*", "/", "\\", "%", "#", "&", "@"];
+      var FROST_GLYPHS = [".", ",", "'", "+", "*", "~", "#"];
+
+      /* Build 3D tree point cloud in local coordinates:
+         y from -1.08 (ground) to +1.18 (star apex) */
+      var treePoints = [];
+      var starPoints = [];
+      var garlandPoints = [];
+      var ornamentPoints = [];
+
+      (function buildTreeGeometry() {
+        var rand = makeRng(20261225);
+
+        /* A. Tiered conifer boughs (7 sculpted overlapping layers) */
+        var tiers = 7;
+        for (var tier = 0; tier < tiers; tier++) {
+          var t0 = tier / tiers;
+          var t1 = (tier + 1) / tiers;
+          var tierTopY = lerp(0.96, -0.48, t0);
+          var tierBotY = lerp(0.58, -0.71, t1);
+          var maxR = lerp(0.17, 0.88, Math.pow(t1, 0.90));
+          var minR = lerp(0.02, maxR * 0.42, t0);
+          var lobes = 6 + tier;
+          var phase = tier * 1.17;
+          var count = Math.round(lerp(180, 680, t1));
+
+          for (var i = 0; i < count; i++) {
+            var u = Math.pow(rand(), 0.78);
+            var yBase = lerp(tierTopY, tierBotY, u);
+            var theta = rand() * Math.PI * 2;
+            var lobeFactor = 1 + 0.11 * Math.cos(lobes * theta + phase);
+            var shell = lerp(0.62, 1.0, Math.pow(rand(), 0.36));
+            var r = lerp(minR, maxR, u) * lobeFactor * shell;
+            var droop = -0.045 * Math.pow(u, 1.5) * shell;
+            var y = Math.max(-0.74, yBase + droop);
+            var x = Math.cos(theta) * r;
+            var z = Math.sin(theta) * r;
+
+            /* Outward normal approximation for directional lighting */
+            var nx = Math.cos(theta) * 0.86;
+            var ny = 0.48;
+            var nz = Math.sin(theta) * 0.86;
+
+            var heightNorm = clamp((y + 0.92) / 1.98, 0, 1);
+            treePoints.push({
+              kind: "pine",
+              x: x,
+              y: y,
+              z: z,
+              nx: nx,
+              ny: ny,
+              nz: nz,
+              shell: shell,
+              heightNorm: heightNorm,
+              seed: rand()
+            });
+          }
+        }
+
+        /* B. Wooden trunk */
+        for (var k = 0; k < 210; k++) {
+          var v = rand();
+          var ty = lerp(-0.72, -1.03, v);
+          var ta = rand() * Math.PI * 2;
+          var tr = lerp(0.115, 0.155, v) * lerp(0.72, 1.0, rand());
+          treePoints.push({
+            kind: "trunk",
+            x: Math.cos(ta) * tr,
+            y: ty,
+            z: Math.sin(ta) * tr,
+            nx: Math.cos(ta),
+            ny: 0.05,
+            nz: Math.sin(ta),
+            shell: 1,
+            heightNorm: clamp((ty + 1.05) / 2.2, 0, 1),
+            seed: rand()
+          });
+        }
+
+        /* C. Snowy hearth-lit ground ring beneath the tree */
+        for (var g = 0; g < 180; g++) {
+          var ga = rand() * Math.PI * 2;
+          var gr = 0.18 + Math.pow(rand(), 0.72) * 0.98;
+          treePoints.push({
+            kind: "ground",
+            x: Math.cos(ga) * gr,
+            y: -1.06 + (rand() - 0.5) * 0.02,
+            z: Math.sin(ga) * gr,
+            nx: 0,
+            ny: 1,
+            nz: 0,
+            shell: 1 - gr / 1.25,
+            heightNorm: 0.02,
+            seed: rand()
+          });
+        }
+
+        /* D. Spiraling champagne-gold garland ribbon (4.4 turns) */
+        var garlandSteps = 220;
+        for (var s = 0; s < garlandSteps; s++) {
+          var f = s / (garlandSteps - 1);
+          var gy = lerp(0.84, -0.70, f);
+          var angle = f * Math.PI * 2 * 4.4;
+          var envelope = lerp(0.12, 0.89, Math.pow(f, 0.88));
+          var wave = Math.sin(f * Math.PI * 14) * 0.028;
+          var gx = Math.cos(angle) * (envelope + 0.025);
+          var gz = Math.sin(angle) * (envelope + 0.025);
+          garlandPoints.push({
+            kind: "garland",
+            x: gx,
+            y: gy + wave,
+            z: gz,
+            nx: Math.cos(angle),
+            ny: 0.35,
+            nz: Math.sin(angle),
+            f: f,
+            heightNorm: clamp((gy + 0.92) / 1.98, 0, 1),
+            seed: rand()
+          });
+        }
+
+        /* E. Festive ornaments nestled along outer boughs */
+        var ornamentColors = ["crimson", "gold", "crimson", "amber", "cream", "gold"];
+        var ornamentCount = 58;
+        for (var o = 0; o < ornamentCount; o++) {
+          var of = (o + 0.5) / ornamentCount;
+          var oy = lerp(0.76, -0.71, Math.pow(of, 0.84));
+          var oa = o * 2.399963229728653; /* golden angle distribution */
+          var baseR = lerp(0.15, 0.87, Math.pow(of, 0.88));
+          var ox = Math.cos(oa) * (baseR + 0.02);
+          var oz = Math.sin(oa) * (baseR + 0.02);
+          ornamentPoints.push({
+            kind: "ornament",
+            tone: ornamentColors[o % ornamentColors.length],
+            x: ox,
+            y: oy,
+            z: oz,
+            nx: Math.cos(oa),
+            ny: 0.25,
+            nz: Math.sin(oa),
+            phase: rand() * Math.PI * 2,
+            heightNorm: clamp((oy + 0.92) / 1.98, 0, 1),
+            seed: rand()
+          });
+        }
+
+        /* F. 3D Sculpted Tree-Top Star */
+        var starCenterY = 1.08;
+        starPoints.push({ x: 0, y: starCenterY, z: 0, glyph: "*", core: true, seed: 0.5 });
+        var rays = [
+          [0, 1, 0, "|"],
+          [0, -1, 0, "|"],
+          [1, 0, 0, "-"],
+          [-1, 0, 0, "-"],
+          [0, 0, 1, "+"],
+          [0, 0, -1, "+"],
+          [0.72, 0.72, 0, "/"],
+          [-0.72, 0.72, 0, "\\"],
+          [0.72, -0.72, 0, "\\"],
+          [-0.72, -0.72, 0, "/"],
+          [0, 0.72, 0.72, "+"],
+          [0, 0.72, -0.72, "+"],
+          [0.62, 0.32, 0.62, "*"],
+          [-0.62, 0.32, -0.62, "*"],
+          [0.62, 0.32, -0.62, "*"],
+          [-0.62, 0.32, 0.62, "*"],
+          [0.62, -0.32, 0.62, "+"],
+          [-0.62, -0.32, -0.62, "+"],
+          [0.62, -0.32, -0.62, "+"],
+          [-0.62, -0.32, 0.62, "+"]
+        ];
+        for (var rIdx = 0; rIdx < rays.length; rIdx++) {
+          var dir = rays[rIdx];
+          var steps = rIdx < 6 ? 3 : 2;
+          for (var st = 1; st <= steps; st++) {
+            var dist = st * 0.048;
+            starPoints.push({
+              x: dir[0] * dist,
+              y: starCenterY + dir[1] * dist,
+              z: dir[2] * dist,
+              glyph: st === steps ? (rIdx < 6 ? "." : "+") : (st === 1 ? "*" : dir[3]),
+              core: st === 1,
+              seed: (rIdx * 0.17 + st * 0.31) % 1
+            });
+          }
+        }
+      })();
+
+      /* -------------------------------------------------------------------
+         4. Background Snow, Blizzard & ASCII Firework Particle Systems
+         ------------------------------------------------------------------- */
+      var snowFlakes = [];
+      var fireworks = [];
+      var ripples = [];
+
+      function initSnow(count) {
+        snowFlakes.length = 0;
+        var glyphs = [".", ".", ",", "*", "+", "'"];
+        for (var i = 0; i < count; i++) {
+          var depth = Math.random();
+          snowFlakes.push({
+            x: Math.random(),
+            y: Math.random(),
+            vx: (Math.random() - 0.5) * 0.015,
+            vy: lerp(0.025, 0.085, depth),
+            depth: depth,
+            swayPhase: Math.random() * Math.PI * 2,
+            glyph: glyphs[Math.floor(Math.random() * glyphs.length)],
+            blizzardOnly: i >= Math.floor(count * 0.38)
+          });
+        }
+      }
+      initSnow(190);
+
+      function spawnFirework(px, py, isStarBurst) {
+        var count = isStarBurst ? 54 : 34;
+        var glyphs = isStarBurst ? ["*", "+", "x", "*", "'", "."] : ["*", "+", "x", "~", "'", "."];
+        var tones = isStarBurst
+          ? [RGB_GOLD_BRIGHT, RGB_GOLD_BRIGHT, RGB_CREAM, RGB_AMBER]
+          : [RGB_GOLD_BRIGHT, RGB_AMBER, RGB_CREAM, RGB_CRIMSON_HI];
+
+        for (var i = 0; i < count; i++) {
+          var angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.28;
+          var speed = (isStarBurst ? lerp(95, 290, Math.random()) : lerp(70, 210, Math.random()));
+          fireworks.push({
+            x: px,
+            y: py,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - (isStarBurst ? 36 : 24),
+            life: 0,
+            maxLife: isStarBurst ? lerp(0.95, 1.55, Math.random()) : lerp(0.75, 1.25, Math.random()),
+            glyph: glyphs[Math.floor(Math.random() * glyphs.length)],
+            rgb: tones[Math.floor(Math.random() * tones.length)]
+          });
+        }
+      }
+
+      function spawnRipple(normY, intensity) {
+        ripples.push({
+          originY: clamp(normY, 0, 1),
+          age: 0,
+          duration: 1.15,
+          strength: intensity || 1.0
+        });
+      }
+
+      /* -------------------------------------------------------------------
+         5. Canvas Layout, Responsive Grid & 3D ASCII Renderer
+         ------------------------------------------------------------------- */
+      var canvas = document.getElementById("ascii-canvas");
+      var ctx2d = canvas.getContext("2d", { alpha: false });
+
+      var prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      var state = {
+        width: window.innerWidth,
+        height: window.innerHeight,
+        dpr: Math.min(window.devicePixelRatio || 1, 2),
+        cols: 80,
+        rows: 42,
+        cellW: 10,
+        cellH: 16,
+        fontSize: 14,
+        centerX: 400,
+        centerY: 360,
+        scaleX: 220,
+        scaleY: 220,
+        starScreenX: 400,
+        starScreenY: 160,
+
+        yaw: 0.4,
+        yawVel: 0,
+        baseYawVel: 0.34,
+        pitch: 0.08,
+        pitchVel: 0,
+        targetPitch: 0.08,
+
+        isPaused: prefersReducedMotion,
+        isCardOpen: false,
+        blizzardActive: false,
+        blizzardEndTime: 0,
+        frostLevel: 0,
+        windStrength: 0,
+
+        buildProgress: prefersReducedMotion ? 1.0 : 0.0,
+        elapsed: 0
+      };
+
+      /* Z-buffer arrays resized whenever grid dimensions change */
+      var zBuf = new Float32Array(0);
+      var chBuf = [];
+      var colBuf = [];
+      var glowBuf = new Uint8Array(0);
+
+      var MONO_FONT_FAMILY = 'ui-monospace, "SF Mono", "Cascadia Mono", Consolas, Menlo, monospace';
+
+      function getViewportSize() {
+        var vw = (window.visualViewport && window.visualViewport.width) || document.documentElement.clientWidth || window.innerWidth;
+        var vh = (window.visualViewport && window.visualViewport.height) || document.documentElement.clientHeight || window.innerHeight;
+        return { w: Math.round(vw), h: Math.round(vh) };
+      }
+
+      function resizeCanvas() {
+        var vp = getViewportSize();
+        state.width = vp.w;
+        state.height = vp.h;
+        state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.round(state.width * state.dpr);
+        canvas.height = Math.round(state.height * state.dpr);
+        canvas.style.width = state.width + "px";
+        canvas.style.height = state.height + "px";
+
+        /* Choose crisp monospace cell size scaled smoothly to viewport */
+        var minDim = Math.min(state.width, state.height);
+        var fontSize = clamp(Math.round(minDim / 48), 11, 16);
+        state.fontSize = fontSize;
+        state.cellW = Math.max(7, Math.round(fontSize * 0.62));
+        state.cellH = Math.max(12, Math.round(fontSize * 1.12));
+
+        state.cols = Math.max(36, Math.floor(state.width / state.cellW));
+        state.rows = Math.max(24, Math.floor(state.height / state.cellH));
+
+        var totalCells = state.cols * state.rows;
+        zBuf = new Float32Array(totalCells);
+        chBuf = new Array(totalCells);
+        colBuf = new Array(totalCells);
+        glowBuf = new Uint8Array(totalCells);
+
+        /* Reserve breathing room for header and peeking bottom stationery */
+        var topSafe = Math.max(96, state.height * 0.145);
+        var botSafe = Math.max(84, state.height * 0.12);
+        var availH = Math.max(220, state.height - topSafe - botSafe);
+        var availW = Math.max(220, state.width - 36);
+
+        var treeScale = Math.min(availH / 2.24, availW / 1.92);
+        state.scaleX = treeScale;
+        state.scaleY = treeScale;
+        state.centerX = state.width * 0.5;
+        state.centerY = topSafe + availH * 0.50;
+      }
+
+      resizeCanvas();
+      window.addEventListener("resize", resizeCanvas);
+      window.addEventListener("orientationchange", function () {
+        window.setTimeout(resizeCanvas, 150);
+      });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", resizeCanvas);
+      }
+
+      function projectPoint(x, y, z, cosY, sinY, cosP, sinP) {
+        /* Rotate around Y (yaw) */
+        var rx = x * cosY - z * sinY;
+        var rz = x * sinY + z * cosY;
+
+        /* Rotate around X (pitch) */
+        var ry = y * cosP - rz * sinP;
+        var rz2 = y * sinP + rz * cosP;
+
+        var camDist = 3.55;
+        var persp = camDist / (camDist + rz2 + 0.42);
+        var sx = state.centerX + rx * state.scaleX * persp;
+        var sy = state.centerY - ry * state.scaleY * persp;
+
+        return {
+          sx: sx,
+          sy: sy,
+          depth: rz2,
+          persp: persp,
+          rx: rx,
+          ry: ry
+        };
+      }
+
+      function computeRippleBoost(heightNorm) {
+        var boost = 0;
+        for (var i = 0; i < ripples.length; i++) {
+          var rp = ripples[i];
+          var progress = rp.age / rp.duration;
+          var radius = progress * 1.35;
+          var dist = Math.abs(heightNorm - rp.originY);
+          var band = Math.exp(-Math.pow((dist - radius) * 7.5, 2));
+          var fade = 1 - progress;
+          boost += band * fade * rp.strength;
+        }
+        return clamp(boost, 0, 1.4);
+      }
+
+      function renderFrame(dt) {
+        var cols = state.cols;
+        var rows = state.rows;
+        var cellW = state.cellW;
+        var cellH = state.cellH;
+        var total = cols * rows;
+        var t = state.elapsed;
+
+        /* Clear background with warm dark hearth gradient */
+        ctx2d.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+        var grad = ctx2d.createRadialGradient(
+          state.centerX,
+          state.centerY,
+          state.scaleY * 0.1,
+          state.centerX,
+          state.centerY,
+          Math.max(state.width, state.height) * 0.72
+        );
+        grad.addColorStop(0, "#221912");
+        grad.addColorStop(0.55, "#15110e");
+        grad.addColorStop(1, "#0e0b09");
+        ctx2d.fillStyle = grad;
+        ctx2d.fillRect(0, 0, state.width, state.height);
+
+        ctx2d.font = state.fontSize + "px " + MONO_FONT_FAMILY;
+        ctx2d.textAlign = "center";
+        ctx2d.textBaseline = "middle";
+
+        /* 1. Draw back-layer drifting ASCII snow */
+        var wind = state.windStrength;
+        var blizzard = state.blizzardActive;
+        for (var si = 0; si < snowFlakes.length; si++) {
+          var fl = snowFlakes[si];
+          if (fl.blizzardOnly && wind < 0.08) continue;
+          if (fl.depth > 0.68) continue; /* front layer drawn after tree */
+
+          var alpha = fl.blizzardOnly
+            ? clamp(wind * 0.62, 0, 0.62) * lerp(0.45, 1, fl.depth)
+            : lerp(0.16, 0.44, fl.depth);
+          ctx2d.fillStyle = "rgba(235, 227, 212, " + alpha.toFixed(2) + ")";
+          var gChar = (wind > 0.45 && fl.depth > 0.4) ? "/" : fl.glyph;
+          ctx2d.fillText(gChar, fl.x * state.width, fl.y * state.height);
+        }
+
+        /* 2. Reset ASCII Z-buffer for 3D tree */
+        for (var ci = 0; ci < total; ci++) {
+          zBuf[ci] = 1e9;
+          chBuf[ci] = "";
+          glowBuf[ci] = 0;
+        }
+
+        var cosY = Math.cos(state.yaw);
+        var sinY = Math.sin(state.yaw);
+        var cosP = Math.cos(state.pitch);
+        var sinP = Math.sin(state.pitch);
+
+        /* Warm studio key light from upper front-right */
+        var lx = 0.42;
+        var ly = 0.62;
+        var lz = -0.66;
+
+        var buildCap = state.buildProgress;
+        var frost = state.frostLevel;
+
+        /* Helper to write into the ASCII cell buffer */
+        function plotCell(sx, sy, depth, glyph, color, glow) {
+          var col = Math.floor(sx / cellW);
+          var row = Math.floor(sy / cellH);
+          if (col < 0 || col >= cols || row < 0 || row >= rows) return;
+          var idx = row * cols + col;
+          if (depth < zBuf[idx]) {
+            zBuf[idx] = depth;
+            chBuf[idx] = glyph;
+            colBuf[idx] = color;
+            glowBuf[idx] = glow ? 1 : 0;
+          }
+        }
+
+        /* 2a. Pine needles, trunk, and snow ground pool */
+        for (var i = 0; i < treePoints.length; i++) {
+          var p = treePoints[i];
+          if (p.heightNorm > buildCap + 0.06) continue;
+
+          var proj = projectPoint(p.x, p.y, p.z, cosY, sinY, cosP, sinP);
+
+          /* Transform normal by yaw */
+          var rnx = p.nx * cosY - p.nz * sinY;
+          var rnz = p.nx * sinY + p.nz * cosY;
+          var rny = p.ny * cosP - rnz * sinP;
+          var rnz2 = p.ny * sinP + rnz * cosP;
+
+          var ndotl = clamp(rnx * lx + rny * ly + rnz2 * lz, 0, 1);
+          var depthShade = clamp(0.62 - proj.depth * 0.42, 0.18, 1.0);
+          var lum = clamp(ndotl * 0.68 + depthShade * 0.42, 0.08, 1.0);
+          var ripple = computeRippleBoost(p.heightNorm);
+
+          /* Reveal edge shimmer during intro build */
+          var edgeGlow = 0;
+          if (buildCap < 1.0) {
+            var edgeDist = Math.abs(p.heightNorm - buildCap);
+            if (edgeDist < 0.08) {
+              edgeGlow = (1 - edgeDist / 0.08);
+            }
+          }
+
+          if (p.kind === "pine") {
+            var frostAmt = clamp(frost * (0.45 + 0.75 * p.shell + 0.35 * p.seed) - 0.15, 0, 1);
+            var gIdx = Math.min(PINE_GLYPHS.length - 1, Math.floor((lum * 0.85 + p.seed * 0.2) * PINE_GLYPHS.length));
+            var glyph = frostAmt > 0.55
+              ? FROST_GLYPHS[Math.min(FROST_GLYPHS.length - 1, Math.floor(lum * FROST_GLYPHS.length))]
+              : PINE_GLYPHS[gIdx];
+
+            var baseColor;
+            if (lum < 0.52) {
+              baseColor = mixColor(RGB_PINE_DARK, RGB_PINE_MID, lum / 0.52);
+            } else {
+              baseColor = mixColor(RGB_PINE_MID, RGB_PINE_BRIGHT, (lum - 0.52) / 0.48);
+            }
+
+            if (frostAmt > 0.05) {
+              var pineRgb = lum < 0.52
+                ? [lerp(RGB_PINE_DARK[0], RGB_PINE_MID[0], lum / 0.52), lerp(RGB_PINE_DARK[1], RGB_PINE_MID[1], lum / 0.52), lerp(RGB_PINE_DARK[2], RGB_PINE_MID[2], lum / 0.52)]
+                : [lerp(RGB_PINE_MID[0], RGB_PINE_BRIGHT[0], (lum - 0.52) / 0.48), lerp(RGB_PINE_MID[1], RGB_PINE_BRIGHT[1], (lum - 0.52) / 0.48), lerp(RGB_PINE_MID[2], RGB_PINE_BRIGHT[2], (lum - 0.52) / 0.48)];
+              var frostTarget = lum > 0.55 ? RGB_FROST_PURE : RGB_FROST_SOFT;
+              baseColor = mixColor(pineRgb, frostTarget, frostAmt);
+            }
+
+            if (ripple > 0.18 || edgeGlow > 0.22) {
+              var warmBoost = clamp(Math.max(ripple * 0.75, edgeGlow * 0.9), 0, 1);
+              baseColor = mixColor(RGB_PINE_BRIGHT, RGB_GOLD_BRIGHT, warmBoost);
+              if (warmBoost > 0.52) glyph = "*";
+            }
+
+            plotCell(proj.sx, proj.sy, proj.depth, glyph, baseColor, edgeGlow > 0.65);
+          } else if (p.kind === "trunk") {
+            var tGlyph = lum > 0.6 ? "#" : lum > 0.35 ? "H" : "|";
+            var tColor = mixColor(RGB_TRUNK_DARK, RGB_TRUNK_LIGHT, lum);
+            plotCell(proj.sx, proj.sy, proj.depth, tGlyph, tColor, false);
+          } else if (p.kind === "ground") {
+            var gAlpha = clamp(p.shell * (0.35 + frost * 0.45), 0.14, 0.75);
+            var gGlyph = frost > 0.35 ? (p.seed > 0.6 ? "*" : ".") : (p.seed > 0.65 ? "~" : ".");
+            var groundRgb = frost > 0.2 ? RGB_FROST_SOFT : RGB_GROUND;
+            var colStr = "rgba(" + groundRgb[0] + "," + groundRgb[1] + "," + groundRgb[2] + "," + gAlpha.toFixed(2) + ")";
+            plotCell(proj.sx, proj.sy, proj.depth + 0.12, gGlyph, colStr, false);
+          }
+        }
+
+        /* 2b. Spiraling champagne-gold garland */
+        for (var gi = 0; gi < garlandPoints.length; gi++) {
+          var gp = garlandPoints[gi];
+          if (gp.heightNorm > buildCap + 0.04) continue;
+
+          var gProj = projectPoint(gp.x, gp.y, gp.z, cosY, sinY, cosP, sinP);
+          var wavePulse = 0.5 + 0.5 * Math.sin(t * 2.6 - gp.f * 16.0);
+          var gRipple = computeRippleBoost(gp.heightNorm);
+          var bright = clamp(0.45 + wavePulse * 0.55 + gRipple * 0.5, 0, 1);
+          var gChar = bright > 0.82 ? "*" : bright > 0.55 ? "+" : ".";
+          var gColor = mixColor(RGB_GOLD_DIM, RGB_GOLD_BRIGHT, bright);
+          plotCell(gProj.sx, gProj.sy, gProj.depth - 0.03, gChar, gColor, bright > 0.86);
+        }
+
+        /* 2c. Festive ornaments */
+        for (var oi = 0; oi < ornamentPoints.length; oi++) {
+          var op = ornamentPoints[oi];
+          if (op.heightNorm > buildCap + 0.04) continue;
+
+          var oProj = projectPoint(op.x, op.y, op.z, cosY, sinY, cosP, sinP);
+          var twinkle = 0.5 + 0.5 * Math.sin(t * 2.2 + op.phase);
+          var oRipple = computeRippleBoost(op.heightNorm);
+          var boost = clamp(twinkle * 0.7 + oRipple * 0.85, 0, 1);
+
+          var oColor;
+          var oGlyph;
+          if (op.tone === "crimson") {
+            oColor = mixColor(RGB_CRIMSON, RGB_CRIMSON_HI, boost);
+            oGlyph = boost > 0.72 ? "@" : "o";
+          } else if (op.tone === "amber") {
+            oColor = mixColor(RGB_AMBER, RGB_GOLD_BRIGHT, boost * 0.7);
+            oGlyph = boost > 0.68 ? "O" : "o";
+          } else if (op.tone === "cream") {
+            oColor = mixColor(RGB_FROST_SOFT, RGB_CREAM, boost);
+            oGlyph = boost > 0.7 ? "*" : "o";
+          } else {
+            oColor = mixColor(RGB_GOLD_DIM, RGB_GOLD_BRIGHT, 0.35 + boost * 0.65);
+            oGlyph = boost > 0.65 ? "*" : "+";
+          }
+
+          plotCell(oProj.sx, oProj.sy, oProj.depth - 0.055, oGlyph, oColor, boost > 0.78);
+        }
+
+        /* 2d. 3D Rotating Tree-Top Star */
+        var starCenterProj = projectPoint(0, 1.07, 0, cosY, sinY, cosP, sinP);
+        state.starScreenX = starCenterProj.sx;
+        state.starScreenY = starCenterProj.sy;
+
+        if (buildCap >= 0.86) {
+          var starFade = clamp((buildCap - 0.86) / 0.14, 0, 1);
+          var starPulse = 0.72 + 0.28 * Math.sin(t * 2.8);
+          var starYaw = state.yaw * 1.45;
+          var sCosY = Math.cos(starYaw);
+          var sSinY = Math.sin(starYaw);
+
+          for (var sti = 0; sti < starPoints.length; sti++) {
+            var sp = starPoints[sti];
+            var sProj = projectPoint(sp.x, sp.y, sp.z, sCosY, sSinY, cosP, sinP);
+            var sMix = clamp(starFade * (sp.core ? 1.0 : starPulse), 0, 1);
+            var sCol = mixColor(RGB_GOLD_DIM, RGB_GOLD_BRIGHT, sMix);
+            plotCell(sProj.sx, sProj.sy, sProj.depth - 0.12, sp.glyph, sCol, true);
+          }
+        }
+
+        /* 3. Flush ASCII Z-buffer to canvas (normal pass, then minimal focal glow pass) */
+        ctx2d.shadowBlur = 0;
+        for (var r = 0; r < rows; r++) {
+          var py = r * cellH + cellH * 0.5;
+          var rowBase = r * cols;
+          for (var c = 0; c < cols; c++) {
+            var id = rowBase + c;
+            var ch = chBuf[id];
+            if (!ch || glowBuf[id]) continue;
+            ctx2d.fillStyle = colBuf[id];
+            ctx2d.fillText(ch, c * cellW + cellW * 0.5, py);
+          }
+        }
+
+        /* Focused warm glow ONLY on star, active twinkle highlights, and fireworks */
+        ctx2d.shadowColor = "rgba(247, 225, 168, 0.78)";
+        ctx2d.shadowBlur = 10;
+        for (var gr2 = 0; gr2 < rows; gr2++) {
+          var gpy = gr2 * cellH + cellH * 0.5;
+          var gRowBase = gr2 * cols;
+          for (var gc2 = 0; gc2 < cols; gc2++) {
+            var gid = gRowBase + gc2;
+            var gch = chBuf[gid];
+            if (!gch || !glowBuf[gid]) continue;
+            ctx2d.fillStyle = colBuf[gid];
+            ctx2d.fillText(gch, gc2 * cellW + cellW * 0.5, gpy);
+          }
+        }
+
+        /* 4. Draw interactive ASCII fireworks */
+        if (fireworks.length > 0) {
+          ctx2d.shadowColor = "rgba(247, 225, 168, 0.65)";
+          ctx2d.shadowBlur = 8;
+          for (var fi = 0; fi < fireworks.length; fi++) {
+            var fw = fireworks[fi];
+            var ratio = 1 - fw.life / fw.maxLife;
+            var fGlyph = ratio > 0.55 ? fw.glyph : ratio > 0.25 ? "+" : ".";
+            ctx2d.fillStyle = "rgba(" + fw.rgb[0] + "," + fw.rgb[1] + "," + fw.rgb[2] + "," + clamp(ratio, 0, 1).toFixed(2) + ")";
+            ctx2d.fillText(fGlyph, fw.x, fw.y);
+          }
+        }
+
+        /* 5. Draw front-layer parallax snow */
+        ctx2d.shadowBlur = 0;
+        for (var sf = 0; sf < snowFlakes.length; sf++) {
+          var f2 = snowFlakes[sf];
+          if (f2.blizzardOnly && wind < 0.08) continue;
+          if (f2.depth <= 0.68) continue;
+
+          var fAlpha = f2.blizzardOnly
+            ? clamp(wind * 0.82, 0, 0.82)
+            : lerp(0.36, 0.68, (f2.depth - 0.68) / 0.32);
+          ctx2d.fillStyle = "rgba(245, 239, 227, " + fAlpha.toFixed(2) + ")";
+          var fChar = wind > 0.52 ? (f2.depth > 0.86 ? "*" : "/") : f2.glyph;
+          ctx2d.fillText(fChar, f2.x * state.width, f2.y * state.height);
+        }
+
+        /* Subtle soft halo behind the star on hover so it signals interactivity without clutter */
+        if (pointer.isOverStar && buildCap >= 0.95 && !state.isCardOpen) {
+          ctx2d.save();
+          ctx2d.strokeStyle = "rgba(247, 225, 168, 0.36)";
+          ctx2d.lineWidth = 1;
+          ctx2d.beginPath();
+          ctx2d.arc(state.starScreenX, state.starScreenY, 24, 0, Math.PI * 2);
+          ctx2d.stroke();
+          ctx2d.restore();
+        }
+      }
+
+      /* -------------------------------------------------------------------
+         6. Physics & Animation Loop (Smooth Inertia, Springs, Blizzard)
+         ------------------------------------------------------------------- */
+      var pointer = {
+        active: false,
+        id: null,
+        startX: 0,
+        startY: 0,
+        lastX: 0,
+        lastY: 0,
+        rawPitch: 0.08,
+        moved: false,
+        downTime: 0,
+        holdTimer: null,
+        holdTriggered: false,
+        isOverStar: false,
+        samples: []
+      };
+
+      function updateSimulation(dt) {
+        state.elapsed += dt;
+
+        /* Intro lighting ceremony */
+        if (state.buildProgress < 1.0) {
+          state.buildProgress = Math.min(1.0, state.buildProgress + dt * 0.72);
+        }
+
+        /* Auto-expire timed blizzard burst only when triggered via long-press */
+        if (state.blizzardActive && state.blizzardEndTime > 0 && state.elapsed >= state.blizzardEndTime) {
+          setBlizzard(false, false);
+        }
+
+        /* Smoothly ramp wind & frost accumulation */
+        var targetWind = state.blizzardActive ? 1.0 : 0.0;
+        state.windStrength += (targetWind - state.windStrength) * Math.min(1, dt * 2.2);
+
+        var targetFrost = state.blizzardActive ? 1.0 : 0.0;
+        var frostRate = state.blizzardActive ? 0.52 : 0.34;
+        state.frostLevel += (targetFrost - state.frostLevel) * Math.min(1, dt * frostRate);
+
+        /* Rotational inertia & pitch spring return */
+        if (!pointer.active) {
+          if (!state.isPaused) {
+            var idleVel = state.isCardOpen ? state.baseYawVel * 0.45 : state.baseYawVel;
+            state.yawVel += (idleVel - state.yawVel) * Math.min(1, dt * 2.4);
+          } else {
+            state.yawVel *= Math.exp(-dt * 4.5);
+          }
+          state.yaw += state.yawVel * dt;
+
+          /* Critically damped spring back toward resting pitch */
+          var kSpring = 26;
+          var cDamp = 2 * Math.sqrt(kSpring);
+          var acc = -kSpring * (state.pitch - state.targetPitch) - cDamp * state.pitchVel;
+          state.pitchVel += acc * dt;
+          state.pitch += state.pitchVel * dt;
+        }
+
+        /* Update snow particles */
+        var snowScale = prefersReducedMotion ? 0.16 : 1.0;
+        var windPush = state.windStrength * 0.42;
+        var speedBoost = 1 + state.windStrength * 2.5;
+        for (var i = 0; i < snowFlakes.length; i++) {
+          var fl = snowFlakes[i];
+          var sway = Math.sin(state.elapsed * 0.9 + fl.swayPhase) * 0.012;
+          fl.x += (fl.vx + sway - windPush * lerp(0.5, 1.35, fl.depth)) * dt * snowScale;
+          fl.y += fl.vy * speedBoost * dt * snowScale;
+
+          if (fl.y > 1.03) {
+            fl.y = -0.03;
+            fl.x = Math.random();
+          }
+          if (fl.x < -0.04) fl.x = 1.04;
+          if (fl.x > 1.04) fl.x = -0.04;
+        }
+
+        /* Update ASCII firework sparks */
+        for (var fi = fireworks.length - 1; fi >= 0; fi--) {
+          var fw = fireworks[fi];
+          fw.life += dt;
+          if (fw.life >= fw.maxLife) {
+            fireworks.splice(fi, 1);
+            continue;
+          }
+          var drag = Math.exp(-dt * 2.2);
+          fw.vx *= drag;
+          fw.vy = fw.vy * drag + 165 * dt;
+          fw.x += fw.vx * dt;
+          fw.y += fw.vy * dt;
+        }
+
+        /* Update light ripples along the tree */
+        for (var ri = ripples.length - 1; ri >= 0; ri--) {
+          ripples[ri].age += dt;
+          if (ripples[ri].age >= ripples[ri].duration) {
+            ripples.splice(ri, 1);
+          }
+        }
+      }
+
+      var lastFrameTime = performance.now();
+      function tick(now) {
+        var dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+        lastFrameTime = now;
+        updateSimulation(dt);
+        renderFrame(dt);
+        window.requestAnimationFrame(tick);
+      }
+      window.requestAnimationFrame(tick);
+
+      /* -------------------------------------------------------------------
+         7. Direct Manipulation Gestures (Pointer Events + Star Hit Testing)
+         ------------------------------------------------------------------- */
+      function isNearStar(clientX, clientY) {
+        var dx = clientX - state.starScreenX;
+        var dy = clientY - state.starScreenY;
+        var hitRadius = Math.max(36, state.scaleY * 0.16);
+        return (dx * dx + dy * dy) <= hitRadius * hitRadius;
+      }
+
+      function clearHoldTimer() {
+        if (pointer.holdTimer) {
+          window.clearTimeout(pointer.holdTimer);
+          pointer.holdTimer = null;
+        }
+      }
+
+      function safeSetCapture(el, pointerId) {
+        try {
+          if (el.setPointerCapture) el.setPointerCapture(pointerId);
+        } catch (_err) {
+          /* Safe fallback for older mobile WebViews */
+        }
+      }
+
+      function safeReleaseCapture(el, pointerId) {
+        try {
+          if (el.hasPointerCapture && el.hasPointerCapture(pointerId)) {
+            el.releasePointerCapture(pointerId);
+          }
+        } catch (_err) {
+          /* Safe fallback */
+        }
+      }
+
+      canvas.addEventListener("pointerdown", function (e) {
+        if (state.isCardOpen) return;
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+
+        safeSetCapture(canvas, e.pointerId);
+        pointer.active = true;
+        pointer.id = e.pointerId;
+        pointer.startX = e.clientX;
+        pointer.startY = e.clientY;
+        pointer.lastX = e.clientX;
+        pointer.lastY = e.clientY;
+        pointer.rawPitch = state.pitch;
+        pointer.moved = false;
+        pointer.downTime = performance.now();
+        pointer.holdTriggered = false;
+        pointer.samples = [{ x: e.clientX, y: e.clientY, t: pointer.downTime }];
+
+        state.yawVel = 0;
+        state.pitchVel = 0;
+        canvas.classList.add("is-dragging");
+
+        clearHoldTimer();
+        pointer.holdTimer = window.setTimeout(function () {
+          if (pointer.active && !pointer.moved) {
+            pointer.holdTriggered = true;
+            triggerTimedBlizzard();
+          }
+        }, 560);
+      });
+
+      canvas.addEventListener("pointermove", function (e) {
+        if (!pointer.active) {
+          if (e.pointerType === "mouse" && !state.isCardOpen) {
+            var over = isNearStar(e.clientX, e.clientY);
+            if (over !== pointer.isOverStar) {
+              pointer.isOverStar = over;
+              canvas.classList.toggle("is-over-star", over);
+            }
+          }
+          return;
+        }
+        if (e.pointerId !== pointer.id) return;
+
+        var dx = e.clientX - pointer.lastX;
+        var dy = e.clientY - pointer.lastY;
+        var totalDx = e.clientX - pointer.startX;
+        var totalDy = e.clientY - pointer.startY;
+
+        if (!pointer.moved && (totalDx * totalDx + totalDy * totalDy) > 81) {
+          pointer.moved = true;
+          clearHoldTimer();
+        }
+
+        /* 1:1 yaw rotation & rubber-banded pitch tilt */
+        var yawSensitivity = 0.0085;
+        state.yaw += dx * yawSensitivity;
+
+        pointer.rawPitch += dy * 0.0038;
+        var minP = -0.26;
+        var maxP = 0.34;
+        if (pointer.rawPitch < minP) {
+          state.pitch = minP - rubberband(minP - pointer.rawPitch, 0.35, 0.55);
+        } else if (pointer.rawPitch > maxP) {
+          state.pitch = maxP + rubberband(pointer.rawPitch - maxP, 0.35, 0.55);
+        } else {
+          state.pitch = pointer.rawPitch;
+        }
+
+        pointer.lastX = e.clientX;
+        pointer.lastY = e.clientY;
+
+        var now = performance.now();
+        pointer.samples.push({ x: e.clientX, y: e.clientY, t: now });
+        while (pointer.samples.length > 6 || (pointer.samples.length > 2 && now - pointer.samples[0].t > 90)) {
+          pointer.samples.shift();
+        }
+      });
+
+      function finishPointer(e, canceled) {
+        if (!pointer.active || e.pointerId !== pointer.id) return;
+        clearHoldTimer();
+        pointer.active = false;
+        canvas.classList.remove("is-dragging");
+
+        safeReleaseCapture(canvas, e.pointerId);
+
+        if (canceled) return;
+
+        var elapsedMs = performance.now() - pointer.downTime;
+        if (!pointer.moved && !pointer.holdTriggered && elapsedMs < 460) {
+          /* Clean tap */
+          if (isNearStar(e.clientX, e.clientY)) {
+            spawnFirework(state.starScreenX, state.starScreenY, true);
+            spawnRipple(0.96, 1.35);
+            AudioEngine.playStarChord();
+            window.setTimeout(function () {
+              openLetter(btnLetterPeek);
+            }, prefersReducedMotion ? 0 : 240);
+          } else {
+            spawnFirework(e.clientX, e.clientY, false);
+            var normY = clamp(1 - (e.clientY - (state.centerY - state.scaleY)) / (state.scaleY * 2.1), 0.05, 0.96);
+            spawnRipple(normY, 1.0);
+            AudioEngine.playSparkChime(e.clientY / Math.max(1, state.height));
+          }
+          return;
+        }
+
+        /* Hand off release velocity into angular momentum */
+        if (pointer.samples.length >= 2) {
+          var first = pointer.samples[0];
+          var last = pointer.samples[pointer.samples.length - 1];
+          var dtSec = (last.t - first.t) / 1000;
+          if (dtSec > 0.008) {
+            var vx = (last.x - first.x) / dtSec;
+            state.yawVel = clamp(vx * 0.0085, -8.5, 8.5);
+          }
+        }
+      }
+
+      canvas.addEventListener("pointerup", function (e) { finishPointer(e, false); });
+      canvas.addEventListener("pointercancel", function (e) { finishPointer(e, true); });
+
+      /* -------------------------------------------------------------------
+         8. Brass Winter Dial (Sound + Blizzard) & Pull-Out Letter Sheet
+         ------------------------------------------------------------------- */
+      var winterDialWrap = document.getElementById("winter-dial-wrap");
+      var btnWinterDial = document.getElementById("btn-winter-dial");
+      var dialRotor = document.getElementById("dial-rotor");
+      var dialCaption = document.getElementById("dial-caption");
+
+      var letterScrim = document.getElementById("letter-scrim");
+      var letterDrawer = document.getElementById("letter-drawer");
+      var letterEdge = document.getElementById("letter-edge");
+      var btnLetterPeek = document.getElementById("btn-letter-peek");
+      var btnCloseCard = document.getElementById("btn-close-card");
+      var letterOpenHeader = document.getElementById("letter-open-header");
+      var letterContent = document.getElementById("letter-content");
+
+      var dialMode = 0; /* 0 = Quiet, 1 = Music Box, 2 = Snowstorm (Music + Blizzard) */
+      var dialTurns = 0;
+      var DIAL_LABELS = ["Quiet", "Music Box", "Snowstorm"];
+      var DIAL_DESCRIPTIONS = [
+        "Winter dial: Quiet. Tap to wind the music box or summon a snowstorm.",
+        "Winter dial: Music Box playing. Tap again to summon a winter snowstorm.",
+        "Winter dial: Snowstorm and music box active. Tap again to return to quiet snowfall."
+      ];
+
+      function syncDialVisual(mode, rotateStep) {
+        dialMode = mode;
+        if (rotateStep) {
+          dialTurns += 1;
+          dialRotor.style.transform = "rotate(" + (dialTurns * 120) + "deg)";
+        }
+        winterDialWrap.setAttribute("data-mode", String(mode));
+        btnWinterDial.setAttribute("data-mode", String(mode));
+        btnWinterDial.setAttribute("aria-label", DIAL_DESCRIPTIONS[mode]);
+        dialCaption.textContent = DIAL_LABELS[mode];
+      }
+
+      function applyAtmosphere(mode, rotateStep) {
+        if (mode === 0) {
+          AudioEngine.setEnabled(false);
+          setBlizzard(false, false);
+          syncDialVisual(0, rotateStep);
+          announce("Returned to quiet winter snowfall.");
+        } else if (mode === 1) {
+          AudioEngine.setEnabled(true);
+          setBlizzard(false, false);
+          syncDialVisual(1, rotateStep);
+          spawnRipple(0.55, 0.75);
+          announce("Music box wound up and playing.");
+        } else {
+          AudioEngine.setEnabled(true);
+          setBlizzard(true, false);
+          syncDialVisual(2, rotateStep);
+          announce("Winter snowstorm and music box activated.");
+        }
+      }
+
+      function setBlizzard(nextOn, timed) {
+        state.blizzardActive = nextOn;
+        state.blizzardEndTime = (nextOn && timed) ? state.elapsed + 8.5 : 0;
+        if (nextOn) {
+          spawnRipple(0.82, 0.9);
+          AudioEngine.playFrostShimmer();
+        }
+        /* Keep dial visual in sync when blizzard auto-expires or is toggled via hold */
+        if (!nextOn && dialMode === 2) {
+          syncDialVisual(AudioEngine.isEnabled() ? 1 : 0, false);
+        } else if (nextOn && dialMode < 2) {
+          syncDialVisual(2, false);
+        }
+      }
+
+      function triggerTimedBlizzard() {
+        setBlizzard(true, true);
+        announce("Winter blizzard and frost activated.");
+      }
+
+      btnWinterDial.addEventListener("click", function () {
+        var nextMode = (dialMode + 1) % 3;
+        applyAtmosphere(nextMode, true);
+      });
+
+      /* Pull-out letter sheet geometry & fluid drag physics */
+      var lastFocusedElement = null;
+      var sheetMetrics = { closedY: 360, openY: -40 };
+      var sheetDrag = {
+        active: false,
+        id: null,
+        startClientY: 0,
+        startY: 0,
+        currentY: 0,
+        moved: false,
+        downTime: 0,
+        samples: []
+      };
+
+      function measureSheetMetrics() {
+        var drawerH = letterDrawer.offsetHeight || 420;
+        var edgeH = letterEdge.offsetHeight || 66;
+        var closedY = Math.max(0, drawerH - edgeH);
+        var openLift = Math.round(clamp((window.innerHeight - drawerH) * 0.44, 18, 76));
+        sheetMetrics.closedY = closedY;
+        sheetMetrics.openY = -openLift;
+      }
+
+      function setSheetTransform(yPx) {
+        letterDrawer.style.transform = "translate3d(-50%, " + yPx.toFixed(1) + "px, 0)";
+      }
+
+      function syncSheetInert(isOpen) {
+        letterOpenHeader.setAttribute("aria-hidden", isOpen ? "false" : "true");
+        letterContent.setAttribute("aria-hidden", isOpen ? "false" : "true");
+        btnCloseCard.tabIndex = isOpen ? 0 : -1;
+        letterContent.tabIndex = isOpen ? -1 : -1;
+        btnLetterPeek.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        btnLetterPeek.tabIndex = isOpen ? -1 : 0;
+      }
+
+      function positionLetterImmediate() {
+        measureSheetMetrics();
+        setSheetTransform(state.isCardOpen ? sheetMetrics.openY : sheetMetrics.closedY);
+        syncSheetInert(state.isCardOpen);
+      }
+
+      function openLetter(triggerEl) {
+        measureSheetMetrics();
+        if (!state.isCardOpen) {
+          lastFocusedElement = triggerEl || document.activeElement;
+          spawnFirework(state.starScreenX, state.starScreenY, true);
+          spawnRipple(0.95, 1.15);
+          AudioEngine.playStarChord();
+        }
+        state.isCardOpen = true;
+        sheetDrag.moved = false;
+        letterDrawer.classList.remove("is-dragging");
+        letterScrim.classList.remove("is-dragging");
+        letterDrawer.classList.add("is-open");
+        letterScrim.classList.add("is-open");
+        letterScrim.style.opacity = "";
+        btnLetterPeek.style.opacity = "";
+        letterOpenHeader.style.opacity = "";
+        letterScrim.setAttribute("aria-hidden", "false");
+        setSheetTransform(sheetMetrics.openY);
+        syncSheetInert(true);
+        window.setTimeout(function () {
+          letterContent.focus();
+        }, 60);
+        announce("Opened holiday letter from Shengwen.");
+      }
+
+      function closeLetter() {
+        measureSheetMetrics();
+        state.isCardOpen = false;
+        sheetDrag.moved = false;
+        letterDrawer.classList.remove("is-dragging");
+        letterScrim.classList.remove("is-dragging");
+        letterDrawer.classList.remove("is-open");
+        letterScrim.classList.remove("is-open");
+        letterScrim.style.opacity = "";
+        btnLetterPeek.style.opacity = "";
+        letterOpenHeader.style.opacity = "";
+        letterScrim.setAttribute("aria-hidden", "true");
+        setSheetTransform(sheetMetrics.closedY);
+        syncSheetInert(false);
+        if (lastFocusedElement && typeof lastFocusedElement.focus === "function") {
+          lastFocusedElement.focus();
+        }
+        announce("Tucked holiday letter away.");
+      }
+
+      /* Initial resting peek position without flash */
+      letterDrawer.classList.add("is-dragging");
+      positionLetterImmediate();
+      window.requestAnimationFrame(function () {
+        letterDrawer.classList.remove("is-dragging");
+      });
+
+      window.addEventListener("load", positionLetterImmediate);
+
+      window.addEventListener("resize", function () {
+        letterDrawer.classList.add("is-dragging");
+        positionLetterImmediate();
+        window.requestAnimationFrame(function () {
+          letterDrawer.classList.remove("is-dragging");
+        });
+      });
+
+      /* Direct pull-up / push-down gesture on the peeking letter edge */
+      letterEdge.addEventListener("pointerdown", function (e) {
+        if (e.target && e.target.closest && e.target.closest("#btn-close-card")) return;
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+
+        measureSheetMetrics();
+        safeSetCapture(letterEdge, e.pointerId);
+        sheetDrag.active = true;
+        sheetDrag.id = e.pointerId;
+        sheetDrag.startClientY = e.clientY;
+        sheetDrag.startY = state.isCardOpen ? sheetMetrics.openY : sheetMetrics.closedY;
+        sheetDrag.currentY = sheetDrag.startY;
+        sheetDrag.moved = false;
+        sheetDrag.downTime = performance.now();
+        sheetDrag.samples = [{ y: e.clientY, t: sheetDrag.downTime }];
+
+        letterDrawer.classList.add("is-dragging");
+        letterScrim.classList.add("is-dragging");
+      });
+
+      letterEdge.addEventListener("pointermove", function (e) {
+        if (!sheetDrag.active || e.pointerId !== sheetDrag.id) return;
+
+        var dy = e.clientY - sheetDrag.startClientY;
+        if (!sheetDrag.moved && Math.abs(dy) > 8) {
+          sheetDrag.moved = true;
+        }
+
+        var rawY = sheetDrag.startY + dy;
+        var y;
+        if (rawY < sheetMetrics.openY) {
+          y = sheetMetrics.openY - rubberband(sheetMetrics.openY - rawY, 160, 0.45);
+        } else if (rawY > sheetMetrics.closedY) {
+          y = sheetMetrics.closedY + rubberband(rawY - sheetMetrics.closedY, 120, 0.35);
+        } else {
+          y = rawY;
+        }
+
+        sheetDrag.currentY = y;
+        setSheetTransform(y);
+
+        var span = Math.max(1, sheetMetrics.closedY - sheetMetrics.openY);
+        var progress = clamp((sheetMetrics.closedY - y) / span, 0, 1);
+        letterScrim.style.opacity = progress.toFixed(3);
+        btnLetterPeek.style.opacity = clamp(1 - progress * 2.2, 0, 1).toFixed(3);
+        letterOpenHeader.style.opacity = clamp((progress - 0.45) * 2.0, 0, 1).toFixed(3);
+
+        var now = performance.now();
+        sheetDrag.samples.push({ y: e.clientY, t: now });
+        while (sheetDrag.samples.length > 6 || (sheetDrag.samples.length > 2 && now - sheetDrag.samples[0].t > 90)) {
+          sheetDrag.samples.shift();
+        }
+      });
+
+      function finishSheetDrag(e, canceled) {
+        if (!sheetDrag.active || e.pointerId !== sheetDrag.id) return;
+        sheetDrag.active = false;
+        safeReleaseCapture(letterEdge, e.pointerId);
+
+        if (canceled) {
+          if (state.isCardOpen) openLetter(btnLetterPeek);
+          else closeLetter();
+          return;
+        }
+
+        var elapsedMs = performance.now() - sheetDrag.downTime;
+        if (!sheetDrag.moved && elapsedMs < 420) {
+          if (!state.isCardOpen) {
+            openLetter(btnLetterPeek);
+          } else {
+            openLetter(btnLetterPeek);
+          }
+          return;
+        }
+
+        var vy = 0;
+        if (sheetDrag.samples.length >= 2) {
+          var first = sheetDrag.samples[0];
+          var last = sheetDrag.samples[sheetDrag.samples.length - 1];
+          var dtSec = (last.t - first.t) / 1000;
+          if (dtSec > 0.008) {
+            vy = (last.y - first.y) / dtSec;
+          }
+        }
+
+        var projectedY = sheetDrag.currentY + vy * 0.14;
+        var midY = (sheetMetrics.openY + sheetMetrics.closedY) * 0.5;
+        if (vy > 320) {
+          closeLetter();
+        } else if (vy < -320 || (!state.isCardOpen && projectedY < sheetMetrics.closedY - 75) || projectedY < midY) {
+          openLetter(btnLetterPeek);
+        } else {
+          closeLetter();
+        }
+      }
+
+      letterEdge.addEventListener("pointerup", function (e) { finishSheetDrag(e, false); });
+      letterEdge.addEventListener("pointercancel", function (e) { finishSheetDrag(e, true); });
+
+      /* Keyboard & synthetic click activation for the peeking letter tab */
+      btnLetterPeek.addEventListener("click", function () {
+        if (!state.isCardOpen && !sheetDrag.moved) {
+          openLetter(btnLetterPeek);
+        }
+      });
+
+      btnCloseCard.addEventListener("click", closeLetter);
+      letterScrim.addEventListener("click", closeLetter);
+
+      /* Keyboard navigation & modal Escape handling */
+      document.addEventListener("keydown", function (e) {
+        if (state.isCardOpen) {
+          if (e.key === "Escape") {
+            e.preventDefault();
+            closeLetter();
+            return;
+          }
+          if (e.key === "Tab") {
+            e.preventDefault();
+            btnCloseCard.focus();
+          }
+          return;
+        }
+
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        var key = e.key.toLowerCase();
+        if (key === "arrowleft") {
+          state.yawVel -= 1.8;
+        } else if (key === "arrowright") {
+          state.yawVel += 1.8;
+        } else if (key === "f") {
+          var fx = state.centerX + (Math.random() - 0.5) * state.scaleX * 0.9;
+          var fy = state.centerY + (Math.random() - 0.5) * state.scaleY * 0.9;
+          spawnFirework(fx, fy, false);
+          spawnRipple(0.5, 1.0);
+          AudioEngine.playSparkChime(fy / Math.max(1, state.height));
+        } else if (key === "w") {
+          applyAtmosphere((dialMode + 1) % 3, true);
+        } else if (key === "s") {
+          if (state.blizzardActive) {
+            applyAtmosphere(AudioEngine.isEnabled() ? 1 : 0, true);
+          } else {
+            applyAtmosphere(2, true);
+          }
+        } else if (key === "m") {
+          if (AudioEngine.isEnabled()) {
+            applyAtmosphere(0, true);
+          } else {
+            applyAtmosphere(1, true);
+          }
+        } else if (key === "o") {
+          openLetter(btnLetterPeek);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
